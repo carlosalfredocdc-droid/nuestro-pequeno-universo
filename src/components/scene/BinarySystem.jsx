@@ -7,6 +7,7 @@ import { useUniverseState } from '../../state/useUniverseState';
 import { computeBinaryPositions } from '../../utils/keplerOrbit';
 import Star from './Star';
 import OrbitalPaths from './OrbitalPaths';
+import DustStream from './DustStream';
 
 /**
  * Physically coherent binary star system orbiting around a common gravitational barycenter.
@@ -65,6 +66,12 @@ export default function BinarySystem({ quality }) {
       rotation={BINARY_SYSTEM_CONFIG.orbitalRotation}
     >
       <OrbitalPaths phaseRef={phaseRef} />
+
+      <DustStream
+        phaseRef={phaseRef}
+        timeScaleRef={timeScaleRef}
+        quality={quality}
+      />
 
       <Star
         ref={starWarmRef}

@@ -74,6 +74,7 @@ body,
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--text-secondary);
+  text-shadow: 0 1px 14px rgba(4, 7, 18, 0.92);
 }
 
 .hud-title {

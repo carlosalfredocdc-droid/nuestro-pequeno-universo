@@ -169,9 +169,9 @@ export const blackHoleGeodesicFragmentShader = /* glsl */ `
     );
     col = mix(col, uColorCore, heat);
 
-    float orderAtten = (crossingIdx == 0) ? 1.0 : (crossingIdx == 1 ? 0.94 : 0.72);
+    float orderAtten = (crossingIdx == 0) ? 1.0 : (crossingIdx == 1 ? 0.92 : 0.70);
     float density = radialEnv * (0.28 + 1.08 * lanes) * innerRingDetail;
-    float radiance = density * beaming * gravFactor * orderAtten * (1.28 + innerBlaze * 2.35);
+    float radiance = density * beaming * gravFactor * orderAtten * (1.08 + innerBlaze * 1.95);
 
     // High core opacity so the blazing front equatorial beam cleanly masks the photon ring behind it
     float opacity = clamp(density * (0.80 + innerBlaze * 0.75) * orderAtten, 0.0, 0.99);
@@ -273,11 +273,11 @@ export const blackHoleGeodesicFragmentShader = /* glsl */ `
 
     // 1. Silky razor-thin white circular Photon Ring hugging b_crit = 2.598 R_s
     float photonDist = abs(b - bCrit);
-    float razorRing = exp(-pow(photonDist / 0.046, 2.0)) * 1.52;
-    float softPhotonRim = exp(-pow((b - (bCrit + 0.045)) / 0.17, 2.0)) * 0.25 * smoothstep(bCrit - 0.06, bCrit + 0.02, b);
+    float razorRing = exp(-pow(photonDist / 0.044, 2.0)) * 1.32;
+    float softPhotonRim = exp(-pow((b - (bCrit + 0.045)) / 0.16, 2.0)) * 0.20 * smoothstep(bCrit - 0.06, bCrit + 0.02, b);
 
     vec3 screenRight = normalize(cross(vec3(0.0, 1.0, 0.0), -rd));
-    float sideDoppler = clamp(1.0 - dot(normalize(pos), screenRight) * 0.26, 0.76, 1.30);
+    float sideDoppler = clamp(1.0 - dot(normalize(pos), screenRight) * 0.26, 0.76, 1.28);
     vec3 photonCol = mix(uColorGold, uColorCore, 0.92) * (razorRing + softPhotonRim) * sideDoppler;
     accumColor += pow(transmittance, 2.5) * photonCol;
 
@@ -288,18 +288,18 @@ export const blackHoleGeodesicFragmentShader = /* glsl */ `
       accumColor += lensedStars * lensingWeight * transmittance * (1.0 - horizonMask);
     }
 
-    // 3. Subtle 70mm IMAX optical glare / cool obsidian scattering veil
+    // 3. Subtle 70mm IMAX optical glare / pure obsidian event horizon interior
     float coreProximity = exp(-max(0.0, b - bCrit * 0.85) * 0.24);
     float shadowVeil = mix(
-      0.056 * exp(-max(0.0, b - bCrit) * 0.42),
-      0.016 + 0.034 * exp(-pow((bCrit - b) / 0.92, 2.0)),
+      0.036 * exp(-max(0.0, b - bCrit) * 0.48),
+      0.004 + 0.012 * exp(-pow((bCrit - b) / 0.88, 2.0)),
       horizonMask
     );
-    vec3 veilTint = mix(vec3(0.11, 0.16, 0.28), uColorGold, 0.26);
+    vec3 veilTint = mix(vec3(0.08, 0.13, 0.24), uColorGold, 0.22);
     accumColor += veilTint * shadowVeil * (0.45 + 0.55 * transmittance);
 
     // Gentle warm anamorphic atmospheric haze along the equatorial sweep
-    float equatorHaze = exp(-closestY * 0.74) * coreProximity * 0.13;
+    float equatorHaze = exp(-closestY * 0.76) * coreProximity * 0.095;
     accumColor += mix(uColorAmber, uColorGold, 0.58) * equatorHaze * (0.35 + 0.65 * transmittance);
 
     // 4. Premultiplied alpha compositing

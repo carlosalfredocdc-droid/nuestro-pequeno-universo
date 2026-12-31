@@ -9,6 +9,7 @@ import NebulaField from './NebulaField';
 import BlackHole from './BlackHole';
 import BinarySystem from './BinarySystem';
 import CameraRig from './CameraRig';
+import PostProcessing from './PostProcessing';
 
 export default function UniverseScene() {
   const quality = useDeviceQuality();
@@ -43,10 +44,10 @@ export default function UniverseScene() {
           far: 600,
         }}
         gl={{
-          antialias: quality.tier === 'high',
+          antialias: !quality.enablePostProcessing && quality.tier === 'high',
           powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.06,
+          toneMappingExposure: 1.04,
         }}
       >
         <color attach="background" args={['#02040a']} />
@@ -60,8 +61,8 @@ export default function UniverseScene() {
           onDecline={handleDecline}
         />
 
-        {/* Minimal cosmic ambient fill; the two binary stars provide real dynamic foreground illumination */}
-        <ambientLight intensity={0.07} color="#9ab3e8" />
+        {/* Minimal cool cosmic ambient fill; the two binary stars provide real dynamic foreground illumination */}
+        <ambientLight intensity={0.09} color="#8ba8e6" />
 
         <Suspense fallback={null}>
           <DeepSpace quality={quality} />
@@ -69,6 +70,7 @@ export default function UniverseScene() {
           <BlackHole quality={quality} />
           <BinarySystem quality={quality} />
           <CameraRig quality={quality} />
+          <PostProcessing enabled={quality.enablePostProcessing} />
         </Suspense>
       </Canvas>
     </div>

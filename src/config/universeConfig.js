@@ -71,6 +71,15 @@ export const CAMERA_CONFIG = {
   introDuration: 3.1,
 };
 
+export const POSTPROCESSING_CONFIG = {
+  bloomThreshold: 1.08,
+  bloomSmoothing: 0.22,
+  bloomIntensity: 0.34,
+  bloomRadius: 0.58,
+  vignetteOffset: 0.30,
+  vignetteDarkness: 0.42,
+};
+
 export const QUALITY_PROFILES = {
   high: {
     tier: 'high',
@@ -80,6 +89,8 @@ export const QUALITY_PROFILES = {
     starCount: 2800,
     nebulaCount: 7,
     nebulaOctaves: 5,
+    dustStreamCount: 420,
+    ambientDustCount: 340,
     blackHoleSteps: 50,
     sphereSegments: 64,
     enablePostProcessing: true,
@@ -92,6 +103,8 @@ export const QUALITY_PROFILES = {
     starCount: 1300,
     nebulaCount: 4,
     nebulaOctaves: 3,
+    dustStreamCount: 200,
+    ambientDustCount: 160,
     blackHoleSteps: 36,
     sphereSegments: 40,
     enablePostProcessing: false,
