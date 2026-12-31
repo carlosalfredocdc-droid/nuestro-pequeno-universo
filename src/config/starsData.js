@@ -19,13 +19,13 @@ export const STARS_DATA = {
     description:
       'Un núcleo cálido de plasma dorado cuya gravedad sostiene el pulso del sistema. Aquí podrás escribir el mensaje personal dedicado a esta estrella.',
     visual: {
-      radius: 1.55,
-      coreColor: '#fff7e8',
-      surfaceColor: '#f5a84c',
-      rimColor: '#c95c24',
-      coronaColor: '#ffbe6b',
+      radius: 1.18,
+      coreColor: '#fff4dc',
+      surfaceColor: '#f29538',
+      rimColor: '#9e360f',
+      coronaColor: '#ffb55c',
       lightColor: '#ffd296',
-      lightIntensity: 18,
+      lightIntensity: 16,
     },
     metrics: [
       { label: 'Temperatura', value: '5 820 K' },
@@ -42,13 +42,13 @@ export const STARS_DATA = {
     description:
       'Una estrella luminosa de tono zafiro y blanco estelar que equilibra la danza gravitacional. Aquí podrás escribir el mensaje personal dedicado a esta estrella.',
     visual: {
-      radius: 1.32,
-      coreColor: '#f2f9ff',
-      surfaceColor: '#7cbcff',
-      rimColor: '#3a66c9',
-      coronaColor: '#9ad0ff',
+      radius: 1.02,
+      coreColor: '#e6f5ff',
+      surfaceColor: '#4c9eff',
+      rimColor: '#1b45b8',
+      coronaColor: '#7bc0ff',
       lightColor: '#9ecbff',
-      lightIntensity: 16,
+      lightIntensity: 14,
     },
     metrics: [
       { label: 'Temperatura', value: '11 400 K' },

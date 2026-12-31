@@ -38,13 +38,16 @@ export const BLACK_HOLE_CONFIG = {
 };
 
 export const BINARY_SYSTEM_CONFIG = {
-  // Prepared for Stage 2: visually coherent binary orbital parameters around barycenter (0, 0, 0)
-  semiMajorAxis: 7.2,
+  // Physically coherent two-body Keplerian parameters around the common barycenter
+  barycenter: [-2.7, 0.05, 0.8],
+  orbitalRotation: [0.30, 0.14, -0.16],
+  semiMajorAxis: 8.2,
   eccentricity: 0.16,
-  inclination: 0.22,
-  orbitalPeriodSeconds: 26,
-  massA: 1.15, // Warm star (slightly heavier -> slightly tighter orbit)
-  massB: 0.92, // Cool star (slightly lighter -> slightly wider orbit)
+  inclination: 0.30,
+  orbitalPeriodSeconds: 28,
+  initialPhase: 0.38,
+  massA: 1.15, // Warm star (slightly heavier -> tighter orbit)
+  massB: 0.92, // Cool star (slightly lighter -> wider orbit)
   slowMotionScale: 0.22,
 };
 
@@ -72,20 +75,24 @@ export const QUALITY_PROFILES = {
   high: {
     tier: 'high',
     dpr: [1, 1.5],
-    starCount: 2600,
+    minDpr: 0.9,
+    maxDpr: 1.5,
+    starCount: 2800,
     nebulaCount: 7,
     nebulaOctaves: 5,
-    blackHoleSteps: 56,
+    blackHoleSteps: 50,
     sphereSegments: 64,
     enablePostProcessing: true,
   },
   mobile: {
     tier: 'mobile',
-    dpr: [1, 1.25],
-    starCount: 1250,
+    dpr: [0.85, 1.2],
+    minDpr: 0.75,
+    maxDpr: 1.2,
+    starCount: 1300,
     nebulaCount: 4,
     nebulaOctaves: 3,
-    blackHoleSteps: 42,
+    blackHoleSteps: 36,
     sphereSegments: 40,
     enablePostProcessing: false,
   },

@@ -1,0 +1,84 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
+import { BINARY_SYSTEM_CONFIG } from '../../config/universeConfig';
+import { STARS_DATA } from '../../config/starsData';
+import { useUniverseState } from '../../state/useUniverseState';
+import { computeBinaryPositions } from '../../utils/keplerOrbit';
+import Star from './Star';
+import OrbitalPaths from './OrbitalPaths';
+
+/**
+ * Physically coherent binary star system orbiting around a common gravitational barycenter.
+ * Uses Kepler's equation with mass-weighted orbits and zero-allocation per-frame updates.
+ */
+export default function BinarySystem({ quality }) {
+  const starWarmRef = useRef(null);
+  const starCoolRef = useRef(null);
+
+  // Start at a balanced diagonal phase so both stars frame cleanly on arrival
+  const phaseRef = useRef(BINARY_SYSTEM_CONFIG.initialPhase ?? 0.52);
+  const timeScaleRef = useRef(1.0);
+
+  // Reusable vectors to avoid per-frame garbage collection
+  const posWarm = useMemo(() => new THREE.Vector3(), []);
+  const posCool = useMemo(() => new THREE.Vector3(), []);
+
+  const { selectedStarId, isPaused } = useUniverseState();
+
+  // Set exact initial orbital coordinates immediately on mount (before first frame paints)
+  useEffect(() => {
+    computeBinaryPositions(phaseRef.current, BINARY_SYSTEM_CONFIG, posWarm, posCool);
+    if (starWarmRef.current) starWarmRef.current.position.copy(posWarm);
+    if (starCoolRef.current) starCoolRef.current.position.copy(posCool);
+  }, [posWarm, posCool]);
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+
+    const targetTimeScale = isPaused
+      ? 0
+      : selectedStarId
+      ? BINARY_SYSTEM_CONFIG.slowMotionScale
+      : 1.0;
+
+    // Smooth cinematic easing when entering/leaving slow-motion or pause
+    timeScaleRef.current += (targetTimeScale - timeScaleRef.current) * Math.min(1, dt * 4.0);
+
+    const angularSpeed = (Math.PI * 2) / BINARY_SYSTEM_CONFIG.orbitalPeriodSeconds;
+    phaseRef.current = (phaseRef.current + dt * angularSpeed * timeScaleRef.current) % (Math.PI * 2);
+
+    computeBinaryPositions(phaseRef.current, BINARY_SYSTEM_CONFIG, posWarm, posCool);
+
+    if (starWarmRef.current) {
+      starWarmRef.current.position.copy(posWarm);
+    }
+    if (starCoolRef.current) {
+      starCoolRef.current.position.copy(posCool);
+    }
+  });
+
+  return (
+    <group
+      name="binary-system"
+      position={BINARY_SYSTEM_CONFIG.barycenter}
+      rotation={BINARY_SYSTEM_CONFIG.orbitalRotation}
+    >
+      <OrbitalPaths phaseRef={phaseRef} />
+
+      <Star
+        ref={starWarmRef}
+        data={STARS_DATA.warm}
+        quality={quality}
+        seed={1.37}
+      />
+
+      <Star
+        ref={starCoolRef}
+        data={STARS_DATA.cool}
+        quality={quality}
+        seed={5.83}
+      />
+    </group>
+  );
+}
