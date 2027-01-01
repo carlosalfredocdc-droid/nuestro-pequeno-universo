@@ -42,7 +42,8 @@ const orbitLineFragmentShader = /* glsl */ `
  * Renders the two physically exact Keplerian elliptical orbital paths around the barycenter,
  * complete with a subtle luminous wake trailing each star and a delicate barycenter marker.
  */
-export default function OrbitalPaths({ phaseRef }) {
+export default function OrbitalPaths({ phaseRef, orbitScaleRef, storyPhase }) {
+  const groupRef = useRef(null);
   const barycenterRef = useRef(null);
 
   const { lineWarm, lineCool, matWarm, matCool, geoWarm, geoCool } = useMemo(() => {
@@ -102,10 +103,25 @@ export default function OrbitalPaths({ phaseRef }) {
     };
   }, [geoWarm, geoCool, matWarm, matCool]);
 
+  const isMerged = storyPhase !== 'exploring' && storyPhase !== 'merging';
+
   useFrame((state) => {
+    if (groupRef.current) {
+      const s = orbitScaleRef ? orbitScaleRef.current : 1.0;
+      const show = !isMerged && s > 0.04;
+      groupRef.current.visible = show;
+      if (show) {
+        groupRef.current.scale.setScalar(s);
+      }
+    }
+    if (isMerged) return;
+
     const normalizedPhase = ((phaseRef.current / (Math.PI * 2)) % 1 + 1) % 1;
+    const s = orbitScaleRef ? orbitScaleRef.current : 1.0;
     matWarm.uniforms.uStarPhase.value = normalizedPhase;
     matCool.uniforms.uStarPhase.value = normalizedPhase;
+    matWarm.uniforms.uBaseOpacity.value = 0.085 * s;
+    matCool.uniforms.uBaseOpacity.value = 0.085 * s;
 
     if (barycenterRef.current) {
       barycenterRef.current.rotation.z = state.clock.elapsedTime * 0.12;
@@ -113,7 +129,7 @@ export default function OrbitalPaths({ phaseRef }) {
   });
 
   return (
-    <group name="orbital-paths">
+    <group ref={groupRef} name="orbital-paths">
       <primitive object={lineWarm} renderOrder={4} />
       <primitive object={lineCool} renderOrder={4} />
 

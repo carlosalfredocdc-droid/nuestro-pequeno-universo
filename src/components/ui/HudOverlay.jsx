@@ -1,18 +1,27 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { STARS_DATA, STAR_IDS, UNIVERSE_META } from '../../config/starsData';
+import { STARS_DATA, STAR_IDS, STORY_COPY, UNIVERSE_META } from '../../config/starsData';
 import { useUniverseState } from '../../state/useUniverseState';
 import StarDetailPanel from './StarDetailPanel';
+import StoryFinaleOverlay from './StoryFinaleOverlay';
 
 /**
- * Minimalist astronomical HUD overlay with quick star navigation pills,
- * orbit pause toggle, dynamic contextual hints, and the editorial detail panel.
+ * Minimalist astronomical HUD overlay with Alesita & Carlitos navigation pills,
+ * gravitational merger trigger, orbit pause toggle, detail panel, and finale overlay.
  */
 export default function HudOverlay() {
   const headerRef = useRef(null);
   const footerRef = useRef(null);
-  const { selectedStarId, isPaused, selectStar, clearSelection, togglePause } =
-    useUniverseState();
+  const {
+    selectedStarId,
+    isPaused,
+    storyPhase,
+    hasVisitedBoth,
+    selectStar,
+    clearSelection,
+    togglePause,
+    startMerger,
+  } = useUniverseState();
 
   useEffect(() => {
     const tl = gsap.timeline({ delay: 0.45 });
@@ -37,9 +46,13 @@ export default function HudOverlay() {
     }
   };
 
+  const showExploringDock = storyPhase === 'exploring';
+
   return (
     <div
-      className={`hud-overlay${selectedStarId ? ' is-focused' : ''}`}
+      className={`hud-overlay${selectedStarId ? ' is-focused' : ''}${
+        storyPhase !== 'exploring' ? ` phase-${storyPhase}` : ''
+      }`}
       aria-label="Interfaz astronómica"
     >
       <header ref={headerRef} className="hud-header">
@@ -48,8 +61,12 @@ export default function HudOverlay() {
       </header>
 
       <StarDetailPanel />
+      <StoryFinaleOverlay />
 
-      <footer ref={footerRef} className="hud-footer">
+      <footer
+        ref={footerRef}
+        className={`hud-footer${!showExploringDock ? ' is-hidden' : ''}`}
+      >
         <nav className="hud-dock" aria-label="Selector de estrellas">
           {STAR_IDS.map((id) => {
             const star = STARS_DATA[id];
@@ -70,6 +87,16 @@ export default function HudOverlay() {
           })}
 
           <span className="hud-dock-sep" aria-hidden="true" />
+
+          <button
+            type="button"
+            className={`star-pill star-pill-merge${hasVisitedBoth ? ' is-ready' : ''}`}
+            onClick={startMerger}
+            title={STORY_COPY.mergeReadyLabel}
+          >
+            <span className="star-pill-spark" aria-hidden="true">✦</span>
+            <span>Unir</span>
+          </button>
 
           <button
             type="button"

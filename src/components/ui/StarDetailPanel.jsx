@@ -1,15 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { STARS_DATA, STAR_IDS } from '../../config/starsData';
+import { AMOR_STAR_DATA, STARS_DATA, STAR_IDS, STORY_COPY } from '../../config/starsData';
 import { useUniverseState } from '../../state/useUniverseState';
 
 /**
  * Editorial astronomical detail panel (floating glass card on desktop,
- * responsive translucent bottom sheet on mobile).
- * All copy, titles, and metrics read straight from src/config/starsData.js.
+ * responsive translucent bottom sheet on mobile) for Alesita, Carlitos & AMOR.
  */
 export default function StarDetailPanel() {
-  const { selectedStarId, selectStar, clearSelection } = useUniverseState();
+  const {
+    selectedStarId,
+    storyPhase,
+    hasVisitedBoth,
+    selectStar,
+    clearSelection,
+    startMerger,
+    openQuestion,
+  } = useUniverseState();
+
   const [displayedId, setDisplayedId] = useState(selectedStarId);
   const panelRef = useRef(null);
   const contentRef = useRef(null);
@@ -17,7 +25,6 @@ export default function StarDetailPanel() {
   const contentTweenRef = useRef(null);
   const isFirstOpenRef = useRef(true);
 
-  // Sync displayedId with smooth exit / crossfade without dependency-cleanup races
   useEffect(() => {
     if (exitTweenRef.current) {
       exitTweenRef.current.kill();
@@ -70,7 +77,6 @@ export default function StarDetailPanel() {
 
   const isPanelOpen = Boolean(displayedId);
 
-  // Animate panel entrance whenever it mounts
   useEffect(() => {
     if (!isPanelOpen || !panelRef.current || !isFirstOpenRef.current) return;
     const tween = gsap.fromTo(
@@ -79,15 +85,14 @@ export default function StarDetailPanel() {
       {
         opacity: 1,
         y: 0,
-        duration: 0.62,
-        delay: 0.1,
+        duration: 0.65,
+        delay: 0.12,
         ease: 'power3.out',
       }
     );
     return () => tween.kill();
   }, [isPanelOpen]);
 
-  // Always animate inner content cleanly back to opacity 1 whenever displayedId swaps
   useEffect(() => {
     if (!displayedId || !contentRef.current) return;
     if (contentTweenRef.current) {
@@ -99,7 +104,7 @@ export default function StarDetailPanel() {
       {
         opacity: 1,
         y: 0,
-        duration: 0.36,
+        duration: 0.38,
         ease: 'power2.out',
         clearProps: 'transform',
       }
@@ -121,14 +126,25 @@ export default function StarDetailPanel() {
 
   if (!displayedId) return null;
 
-  const star = STARS_DATA[displayedId];
-  const companionId = STAR_IDS.find((id) => id !== displayedId);
-  const companion = STARS_DATA[companionId];
+  const isAmor = displayedId === 'amor';
+  const star = isAmor ? AMOR_STAR_DATA : STARS_DATA[displayedId];
+  if (!star) return null;
+
+  const companionId = !isAmor ? STAR_IDS.find((id) => id !== displayedId) : null;
+  const companion = companionId ? STARS_DATA[companionId] : null;
+
+  const handleClose = () => {
+    if (isAmor && storyPhase === 'amor') {
+      openQuestion();
+    } else {
+      clearSelection();
+    }
+  };
 
   return (
     <aside
       ref={panelRef}
-      className="star-panel"
+      className={`star-panel${isAmor ? ' is-amor' : ''}`}
       role="dialog"
       aria-label={`Detalles de ${star.name}`}
       style={{
@@ -148,8 +164,8 @@ export default function StarDetailPanel() {
           <button
             type="button"
             className="star-panel-close"
-            onClick={clearSelection}
-            aria-label="Cerrar panel y volver al sistema"
+            onClick={handleClose}
+            aria-label={isAmor ? 'Continuar' : 'Cerrar panel y volver al sistema'}
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path
@@ -179,24 +195,53 @@ export default function StarDetailPanel() {
         </dl>
 
         <div className="star-panel-actions">
-          <button
-            type="button"
-            className="star-action-primary"
-            onClick={clearSelection}
-          >
-            Volver al sistema
-          </button>
-
-          {companion && (
+          {isAmor ? (
             <button
               type="button"
-              className="star-action-secondary"
-              onClick={() => selectStar(companion.id)}
-              style={{ '--companion-dot': companion.visual.coronaColor }}
+              className="star-action-merge star-action-full"
+              onClick={openQuestion}
             >
-              <span className="star-action-dot" aria-hidden="true" />
-              {companion.shortName} →
+              {STORY_COPY.amorContinueLabel} →
             </button>
+          ) : hasVisitedBoth ? (
+            <>
+              <button
+                type="button"
+                className="star-action-primary"
+                onClick={clearSelection}
+              >
+                Volver
+              </button>
+              <button
+                type="button"
+                className="star-action-merge"
+                onClick={startMerger}
+              >
+                ✦ {STORY_COPY.mergeButtonLabel} →
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="star-action-primary"
+                onClick={clearSelection}
+              >
+                Volver al sistema
+              </button>
+
+              {companion && (
+                <button
+                  type="button"
+                  className="star-action-secondary"
+                  onClick={() => selectStar(companion.id)}
+                  style={{ '--companion-dot': companion.visual.coronaColor }}
+                >
+                  <span className="star-action-dot" aria-hidden="true" />
+                  {companion.shortName} →
+                </button>
+              )}
+            </>
           )}
         </div>
       </div>

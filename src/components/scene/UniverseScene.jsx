@@ -14,7 +14,7 @@ import PostProcessing from './PostProcessing';
 
 export default function UniverseScene() {
   const quality = useDeviceQuality();
-  const { selectedStarId, clearSelection } = useUniverseState();
+  const { selectedStarId, storyPhase, clearSelection } = useUniverseState();
   const [dpr, setDpr] = useState(quality.maxDpr);
   const [contextLost, setContextLost] = useState(false);
 
@@ -32,10 +32,10 @@ export default function UniverseScene() {
   }, [quality.minDpr]);
 
   const handlePointerMissed = useCallback(() => {
-    if (selectedStarId) {
+    if (selectedStarId && storyPhase === 'exploring') {
       clearSelection();
     }
-  }, [selectedStarId, clearSelection]);
+  }, [selectedStarId, storyPhase, clearSelection]);
 
   const handleCreated = useCallback(({ gl }) => {
     const canvas = gl.domElement;

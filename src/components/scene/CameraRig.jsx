@@ -47,6 +47,7 @@ export default function CameraRig({ quality }) {
   const { camera } = useThree();
   const {
     selectedStarId,
+    storyPhase,
     setIntroComplete,
     clearSelection,
     starWorldPositionsRef,
@@ -57,16 +58,16 @@ export default function CameraRig({ quality }) {
       ? CAMERA_CONFIG.mobile
       : CAMERA_CONFIG.desktop;
 
-  // Escape key returns smoothly to panoramic system overview
+  // Escape key returns smoothly to panoramic system overview when exploring
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && selectedStarId) {
+      if (e.key === 'Escape' && selectedStarId && storyPhase === 'exploring') {
         clearSelection();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedStarId, clearSelection]);
+  }, [selectedStarId, storyPhase, clearSelection]);
 
   // Cinematic GSAP intro glide on initial mount
   useEffect(() => {
@@ -108,6 +109,118 @@ export default function CameraRig({ quality }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Choreograph dramatic camera framing for merger, 2027 question, finale, and story replay
+  useEffect(() => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+
+    if (storyPhase === 'merging' || storyPhase === 'question' || storyPhase === 'finale') {
+      if (introTweenRef.current && introTweenRef.current.isActive()) {
+        introTweenRef.current.kill();
+        introDoneRef.current = true;
+        setIntroComplete(true);
+      }
+      if (transitionTweenRef.current) {
+        transitionTweenRef.current.kill();
+        transitionTweenRef.current = null;
+      }
+
+      trackingStarRef.current = null;
+      modeRef.current = 'reset';
+      isTransitioningRef.current = true;
+      startCamPos.copy(camera.position);
+      startTarget.copy(controls.target);
+
+      const amorPos = starWorldPositionsRef.current.amor;
+      const isMobile = quality.isPortrait || quality.isMobileViewport;
+
+      if (storyPhase === 'merging') {
+        controls.autoRotate = false;
+        controls.minDistance = preset.minDistance;
+        controls.maxDistance = preset.maxDistance;
+        goalTarget.copy(amorPos);
+        goalCamPos.set(
+          isMobile ? -1.4 : -1.2,
+          isMobile ? 5.8 : 4.8,
+          isMobile ? 26.0 : 20.5
+        );
+      } else if (storyPhase === 'question') {
+        controls.autoRotate = false;
+        controls.minDistance = 6;
+        controls.maxDistance = 36;
+        goalTarget.set(amorPos.x, amorPos.y - (isMobile ? 0.5 : 0.15), amorPos.z);
+        goalCamPos.set(
+          amorPos.x + (isMobile ? 0.6 : 1.1),
+          amorPos.y + (isMobile ? 2.4 : 2.1),
+          amorPos.z + (isMobile ? 15.8 : 12.6)
+        );
+      } else if (storyPhase === 'finale') {
+        controls.minDistance = 6;
+        controls.maxDistance = 38;
+        goalTarget.copy(amorPos);
+        goalCamPos.set(
+          amorPos.x + (isMobile ? 1.8 : 2.4),
+          amorPos.y + (isMobile ? 3.2 : 2.8),
+          amorPos.z + (isMobile ? 18.0 : 14.8)
+        );
+      }
+
+      transitionProgressRef.current.value = 0;
+      transitionTweenRef.current = gsap.to(transitionProgressRef.current, {
+        value: 1,
+        duration: storyPhase === 'merging' ? 1.8 : 1.65,
+        ease: 'power3.inOut',
+        onComplete: () => {
+          isTransitioningRef.current = false;
+          transitionTweenRef.current = null;
+          modeRef.current = 'overview';
+          if (storyPhase === 'finale' && !quality.prefersReducedMotion) {
+            controls.autoRotate = true;
+          }
+        },
+      });
+    } else if (storyPhase === 'exploring' && prevSelectedRef.current === null && introDoneRef.current) {
+      // Replay reset back to panoramic binary overview
+      if (transitionTweenRef.current) {
+        transitionTweenRef.current.kill();
+      }
+      trackingStarRef.current = null;
+      modeRef.current = 'reset';
+      isTransitioningRef.current = true;
+      startCamPos.copy(camera.position);
+      startTarget.copy(controls.target);
+      goalCamPos.set(...preset.defaultPosition);
+      goalTarget.set(...preset.target);
+      controls.minDistance = preset.minDistance;
+      controls.maxDistance = preset.maxDistance;
+
+      transitionProgressRef.current.value = 0;
+      transitionTweenRef.current = gsap.to(transitionProgressRef.current, {
+        value: 1,
+        duration: 1.35,
+        ease: 'power3.inOut',
+        onComplete: () => {
+          isTransitioningRef.current = false;
+          transitionTweenRef.current = null;
+          modeRef.current = 'overview';
+        },
+      });
+    }
+  }, [
+    storyPhase,
+    camera,
+    preset,
+    quality.isPortrait,
+    quality.isMobileViewport,
+    quality.prefersReducedMotion,
+    setIntroComplete,
+    starWorldPositionsRef,
+    startCamPos,
+    startTarget,
+    goalCamPos,
+    goalTarget,
+  ]);
+
   // Trigger smooth focus or return transition whenever selectedStarId changes
   useEffect(() => {
     const controls = controlsRef.current;
@@ -145,12 +258,18 @@ export default function CameraRig({ quality }) {
       lookDir.y = 10.5;
       lookDir.normalize();
 
+      const focusDist =
+        selectedStarId === 'amor' ? preset.focusDistance * 1.24 : preset.focusDistance;
+
       // Slight lateral angle keeps the binary dust bridge visible in depth
       rightVec.crossVectors(upWorld, lookDir).normalize();
       focusCamOffset
         .copy(lookDir)
-        .multiplyScalar(preset.focusDistance)
-        .addScaledVector(rightVec, selectedStarId === 'warm' ? 0.55 : -0.55);
+        .multiplyScalar(focusDist)
+        .addScaledVector(
+          rightVec,
+          selectedStarId === 'warm' ? 0.55 : selectedStarId === 'cool' ? -0.55 : 0.25
+        );
 
       // Offset controls.target slightly right (desktop) or down (mobile) to leave clean space for the editorial panel
       focusTargetOffset
@@ -173,7 +292,7 @@ export default function CameraRig({ quality }) {
           transitionTweenRef.current = null;
         },
       });
-    } else if (prevSelected) {
+    } else if (prevSelected && storyPhase === 'exploring') {
       // Smooth glide back to panoramic overview
       trackingStarRef.current = null;
       modeRef.current = 'reset';
@@ -193,7 +312,7 @@ export default function CameraRig({ quality }) {
           isTransitioningRef.current = false;
           transitionTweenRef.current = null;
           modeRef.current = 'overview';
-          if (!userHasInteractedRef.current) {
+          if (!userHasInteractedRef.current && !quality.prefersReducedMotion) {
             controls.autoRotate = true;
           }
         },
@@ -201,8 +320,10 @@ export default function CameraRig({ quality }) {
     }
   }, [
     selectedStarId,
+    storyPhase,
     camera,
     preset,
+    quality.prefersReducedMotion,
     setIntroComplete,
     starWorldPositionsRef,
     bhPos,

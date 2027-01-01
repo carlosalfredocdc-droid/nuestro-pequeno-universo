@@ -31,11 +31,13 @@ function seededRandom(seed) {
  *
  * All particle motion and dynamic lighting execute on the GPU for locked smoothness.
  */
-export default function DustStream({ phaseRef, timeScaleRef, quality }) {
+export default function DustStream({ phaseRef, timeScaleRef, orbitScaleRef, storyPhase, quality }) {
   const streamMatRef = useRef(null);
   const dustMatRef = useRef(null);
   const ribbonMatRef = useRef(null);
   const ribbonGeoRef = useRef(null);
+  const ribbonMeshRef = useRef(null);
+  const streamPointsRef = useRef(null);
   const ribbonTimeRef = useRef(0);
   const simTimeRef = useRef(0);
 
@@ -214,6 +216,14 @@ export default function DustStream({ phaseRef, timeScaleRef, quality }) {
     ribbonTimeRef.current += dt * (0.35 + 0.65 * scale);
 
     computeBinaryPositions(phaseRef.current, BINARY_SYSTEM_CONFIG, posWarm, posCool);
+    const orbitScale = orbitScaleRef ? orbitScaleRef.current : 1.0;
+    posWarm.multiplyScalar(orbitScale);
+    posCool.multiplyScalar(orbitScale);
+
+    const showBridge =
+      (storyPhase === 'exploring' || storyPhase === 'merging') && orbitScale > 0.08;
+    if (ribbonMeshRef.current) ribbonMeshRef.current.visible = showBridge;
+    if (streamPointsRef.current) streamPointsRef.current.visible = showBridge;
 
     if (streamMatRef.current) {
       streamMatRef.current.uniforms.uTime.value = simTimeRef.current;
@@ -234,7 +244,7 @@ export default function DustStream({ phaseRef, timeScaleRef, quality }) {
     // Update thin camera-aligned glowing gas ribbon connecting both stars
     const rGeo = ribbonGeoRef.current;
     const rGroup = ribbonGroupRef.current;
-    if (rGeo && rGroup && rGroup.parent) {
+    if (showBridge && rGeo && rGroup && rGroup.parent) {
       rGroup.parent.getWorldQuaternion(parentQuat);
       invParentQuat.copy(parentQuat).invert();
       camLocalDir
@@ -256,8 +266,8 @@ export default function DustStream({ phaseRef, timeScaleRef, quality }) {
         const t = i / ribbonSegments;
         const u = 0.14 + t * 0.72;
 
-        const sCurve = Math.sin(t * Math.PI * 2) * 0.62 + Math.sin(t * Math.PI) * 0.22;
-        const width = (0.16 + 0.42 * Math.sin(t * Math.PI)) * 0.66;
+        const sCurve = (Math.sin(t * Math.PI * 2) * 0.62 + Math.sin(t * Math.PI) * 0.22) * orbitScale;
+        const width = (0.16 + 0.42 * Math.sin(t * Math.PI)) * 0.66 * Math.max(0.45, orbitScale);
 
         pointVec.lerpVectors(posWarm, posCool, u);
         pointVec.addScaledVector(sideVec, sCurve);
@@ -279,7 +289,7 @@ export default function DustStream({ phaseRef, timeScaleRef, quality }) {
   return (
     <group name="gravitational-dust-system" ref={ribbonGroupRef}>
       {/* Whisper-soft luminous tidal plasma filament core */}
-      <mesh geometry={ribbonGeo} renderOrder={7} frustumCulled={false}>
+      <mesh ref={ribbonMeshRef} geometry={ribbonGeo} renderOrder={7} frustumCulled={false}>
         <shaderMaterial
           ref={ribbonMatRef}
           vertexShader={bridgeRibbonVertexShader}
@@ -293,7 +303,7 @@ export default function DustStream({ phaseRef, timeScaleRef, quality }) {
       </mesh>
 
       {/* Curved bidirectional L1 gravitational particle stream */}
-      <points geometry={streamGeo} renderOrder={9} frustumCulled={false}>
+      <points ref={streamPointsRef} geometry={streamGeo} renderOrder={9} frustumCulled={false}>
         <shaderMaterial
           ref={streamMatRef}
           vertexShader={tidalStreamVertexShader}

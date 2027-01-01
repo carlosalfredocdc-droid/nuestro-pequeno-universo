@@ -547,3 +547,296 @@ button:focus-visible {
   line-height: 1.55;
   color: var(--text-secondary);
 }
+
+/* Story & Merger UI controls */
+.hud-footer.is-hidden {
+  opacity: 0 !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.star-pill-merge {
+  color: rgba(244, 224, 210, 0.84);
+}
+
+.star-pill-merge.is-ready {
+  color: #fff6ee;
+  background: linear-gradient(
+    135deg,
+    rgba(232, 82, 52, 0.28) 0%,
+    rgba(130, 98, 232, 0.30) 52%,
+    rgba(76, 158, 255, 0.28) 100%
+  );
+  border-color: rgba(255, 212, 178, 0.45);
+  box-shadow: 0 0 20px rgba(255, 168, 132, 0.22);
+}
+
+.star-pill-spark {
+  font-size: 10px;
+  color: #ffd4a3;
+}
+
+.star-panel.is-amor {
+  border-color: rgba(255, 206, 176, 0.36);
+  box-shadow:
+    0 24px 68px rgba(4, 3, 18, 0.72),
+    0 0 42px rgba(246, 163, 184, 0.14),
+    inset 0 1px 0 rgba(255, 240, 230, 0.10);
+}
+
+.star-action-merge {
+  appearance: none;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 9px 16px;
+  white-space: nowrap;
+  cursor: pointer;
+  color: #fffaf4;
+  background: linear-gradient(
+    135deg,
+    rgba(232, 92, 62, 0.42) 0%,
+    rgba(138, 102, 230, 0.42) 52%,
+    rgba(76, 158, 255, 0.40) 100%
+  );
+  border: 1px solid rgba(255, 222, 198, 0.42);
+  box-shadow: 0 6px 24px rgba(188, 118, 168, 0.24);
+  transition: transform 0.22s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+.star-action-merge:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 236, 218, 0.72);
+  box-shadow: 0 8px 28px rgba(255, 176, 148, 0.32);
+}
+
+.star-action-full {
+  width: 100%;
+  text-align: center;
+}
+
+/* Whisper caption while Alesita & Carlitos spiral together */
+.story-merging-caption {
+  position: fixed;
+  left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(7, 11, 24, 0.56);
+  border: 1px solid rgba(255, 214, 186, 0.20);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(244, 236, 232, 0.86);
+  white-space: nowrap;
+  z-index: 20;
+}
+
+/* Centered narrative overlay for 2027 question & finale */
+.story-stage-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 24px 16px max(34px, env(safe-area-inset-bottom));
+  z-index: 25;
+}
+
+.story-stage-overlay.is-finale {
+  align-items: center;
+  padding-top: max(76px, env(safe-area-inset-top));
+}
+
+.story-question-card {
+  pointer-events: auto;
+  width: min(440px, 100%);
+  padding: 28px 28px 24px;
+  border-radius: 20px;
+  text-align: center;
+  background: rgba(7, 10, 24, 0.72);
+  border: 1px solid rgba(255, 218, 192, 0.26);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow:
+    0 24px 72px rgba(2, 3, 14, 0.72),
+    0 0 48px rgba(246, 163, 184, 0.12);
+}
+
+.story-eyebrow {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 216, 186, 0.76);
+  margin-bottom: 10px;
+}
+
+.story-question-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(26px, 4.4vw, 36px);
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  color: #fffaf4;
+  text-shadow: 0 2px 28px rgba(255, 198, 172, 0.26);
+  margin-bottom: 10px;
+}
+
+.story-nudge {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 13.5px;
+  color: rgba(255, 206, 182, 0.88);
+  margin-bottom: 16px;
+}
+
+.story-question-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.story-btn-yes,
+.story-btn-no {
+  appearance: none;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 11px 32px;
+  cursor: pointer;
+  transition: transform 0.24s ease, box-shadow 0.24s ease, opacity 0.24s ease, border-color 0.24s ease;
+}
+
+.story-btn-yes {
+  color: #fffaf5;
+  background: linear-gradient(
+    135deg,
+    rgba(236, 98, 68, 0.62) 0%,
+    rgba(164, 112, 232, 0.56) 52%,
+    rgba(88, 166, 255, 0.54) 100%
+  );
+  border: 1px solid rgba(255, 230, 208, 0.62);
+  box-shadow: 0 8px 30px rgba(236, 130, 148, 0.34);
+}
+
+.story-btn-yes:hover {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 10px 36px rgba(255, 178, 154, 0.44);
+}
+
+.story-btn-no {
+  color: rgba(210, 222, 244, 0.72);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(188, 208, 255, 0.18);
+}
+
+.story-btn-no:hover {
+  border-color: rgba(210, 226, 255, 0.32);
+}
+
+/* Poetic 2027 countdown + grand finale card */
+.story-finale-card {
+  pointer-events: auto;
+  width: min(640px, 100%);
+  padding: clamp(24px, 4vw, 38px) clamp(20px, 4vw, 36px);
+  border-radius: 22px;
+  text-align: center;
+  background: rgba(6, 9, 22, 0.58);
+  border: 1px solid rgba(255, 220, 196, 0.22);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:
+    0 24px 80px rgba(2, 3, 14, 0.68),
+    0 0 60px rgba(255, 186, 156, 0.12);
+}
+
+.story-poetic-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.story-poetic-line {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(17px, 2.7vw, 24px);
+  letter-spacing: 0.03em;
+  line-height: 1.38;
+  color: rgba(242, 244, 255, 0.92);
+  text-shadow: 0 2px 18px rgba(4, 7, 20, 0.85);
+}
+
+.story-finale-divider {
+  width: min(220px, 60%);
+  height: 1px;
+  margin: clamp(18px, 3vw, 26px) auto;
+  transform-origin: center;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 198, 156, 0.72) 50%,
+    transparent 100%
+  );
+}
+
+.story-final-message {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(20px, 3.6vw, 34px);
+  letter-spacing: 0.08em;
+  line-height: 1.28;
+  color: #fff6eb;
+  text-shadow:
+    0 0 26px rgba(255, 188, 148, 0.55),
+    0 2px 24px rgba(10, 8, 28, 0.9);
+}
+
+.story-finale-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: clamp(18px, 3vw, 26px);
+}
+
+.story-contemplate-bar {
+  pointer-events: auto;
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 25;
+}
+
+@media (max-width: 640px) {
+  .star-pill {
+    font-size: 10.5px;
+    padding: 6px 10px;
+    gap: 5px;
+  }
+
+  .story-merging-caption {
+    font-size: 9.5px;
+    letter-spacing: 0.13em;
+    padding: 8px 14px;
+  }
+
+  .story-question-card {
+    padding: 22px 20px 20px;
+  }
+}
