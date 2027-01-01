@@ -1,14 +1,18 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { UNIVERSE_META } from '../../config/starsData';
+import { STARS_DATA, STAR_IDS, UNIVERSE_META } from '../../config/starsData';
+import { useUniverseState } from '../../state/useUniverseState';
+import StarDetailPanel from './StarDetailPanel';
 
 /**
- * Minimalist astronomical HUD overlay.
- * Appears with a soft editorial fade alongside the camera intro glide.
+ * Minimalist astronomical HUD overlay with quick star navigation pills,
+ * orbit pause toggle, dynamic contextual hints, and the editorial detail panel.
  */
 export default function HudOverlay() {
   const headerRef = useRef(null);
   const footerRef = useRef(null);
+  const { selectedStarId, isPaused, selectStar, clearSelection, togglePause } =
+    useUniverseState();
 
   useEffect(() => {
     const tl = gsap.timeline({ delay: 0.45 });
@@ -25,15 +29,71 @@ export default function HudOverlay() {
     return () => tl.kill();
   }, []);
 
+  const handlePillClick = (id) => {
+    if (selectedStarId === id) {
+      clearSelection();
+    } else {
+      selectStar(id);
+    }
+  };
+
   return (
-    <div className="hud-overlay" aria-label="Interfaz astronómica">
+    <div
+      className={`hud-overlay${selectedStarId ? ' is-focused' : ''}`}
+      aria-label="Interfaz astronómica"
+    >
       <header ref={headerRef} className="hud-header">
         <span className="hud-eyebrow">{UNIVERSE_META.subtitle}</span>
         <h1 className="hud-title">{UNIVERSE_META.title}</h1>
       </header>
 
+      <StarDetailPanel />
+
       <footer ref={footerRef} className="hud-footer">
-        <span className="hud-hint">{UNIVERSE_META.hint}</span>
+        <nav className="hud-dock" aria-label="Selector de estrellas">
+          {STAR_IDS.map((id) => {
+            const star = STARS_DATA[id];
+            const active = selectedStarId === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                className={`star-pill${active ? ' is-active' : ''}`}
+                style={{ '--pill-color': star.visual.coronaColor }}
+                aria-pressed={active}
+                onClick={() => handlePillClick(id)}
+              >
+                <span className="star-pill-dot" aria-hidden="true" />
+                <span>{star.shortName}</span>
+              </button>
+            );
+          })}
+
+          <span className="hud-dock-sep" aria-hidden="true" />
+
+          <button
+            type="button"
+            className="hud-icon-btn"
+            onClick={togglePause}
+            aria-label={isPaused ? 'Reanudar órbita' : 'Pausar órbita'}
+            title={isPaused ? 'Reanudar órbita' : 'Pausar órbita'}
+          >
+            {isPaused ? (
+              <svg width="11" height="12" viewBox="0 0 11 12" fill="currentColor" aria-hidden="true">
+                <path d="M1.5 1.2L9.8 6L1.5 10.8V1.2Z" />
+              </svg>
+            ) : (
+              <svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor" aria-hidden="true">
+                <rect x="1.2" y="1.5" width="2.4" height="9" rx="0.6" />
+                <rect x="6.4" y="1.5" width="2.4" height="9" rx="0.6" />
+              </svg>
+            )}
+          </button>
+        </nav>
+
+        <span className="hud-hint">
+          {selectedStarId ? UNIVERSE_META.focusHint : UNIVERSE_META.hint}
+        </span>
       </footer>
     </div>
   );

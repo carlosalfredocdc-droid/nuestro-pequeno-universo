@@ -6,12 +6,15 @@
 export const UNIVERSE_META = {
   title: 'Nuestro pequeño universo',
   subtitle: 'Sistema binario · Coordenadas de espacio profundo',
-  hint: 'Arrastra para explorar el cosmos',
+  hint: 'Toca una estrella · Arrastra para explorar el cosmos',
+  focusHint: 'Arrastra para orbitar · Esc o espacio vacío para volver',
 };
 
 export const STARS_DATA = {
   warm: {
     id: 'warm',
+    shortName: 'Solis',
+    focusLabel: 'Estrella cálida',
     // Personaliza aquí el nombre y subtítulo de la estrella cálida
     name: 'Solis · Estrella A',
     classification: 'Enana dorada · Tipo espectral G2',
@@ -35,6 +38,8 @@ export const STARS_DATA = {
   },
   cool: {
     id: 'cool',
+    shortName: 'Caelum',
+    focusLabel: 'Estrella fría',
     // Personaliza aquí el nombre y subtítulo de la estrella fría
     name: 'Caelum · Estrella B',
     classification: 'Estrella azul-blanca · Tipo espectral B8',

@@ -4,6 +4,7 @@ import { PerformanceMonitor } from '@react-three/drei';
 import * as THREE from 'three';
 import { CAMERA_CONFIG } from '../../config/universeConfig';
 import { useDeviceQuality } from '../../hooks/useDeviceQuality';
+import { useUniverseState } from '../../state/useUniverseState';
 import DeepSpace from './DeepSpace';
 import NebulaField from './NebulaField';
 import BlackHole from './BlackHole';
@@ -13,6 +14,7 @@ import PostProcessing from './PostProcessing';
 
 export default function UniverseScene() {
   const quality = useDeviceQuality();
+  const { selectedStarId, clearSelection } = useUniverseState();
   const [dpr, setDpr] = useState(quality.maxDpr);
 
   useEffect(() => {
@@ -28,6 +30,12 @@ export default function UniverseScene() {
     setDpr((curr) => Math.max(quality.minDpr, +(curr - 0.15).toFixed(2)));
   }, [quality.minDpr]);
 
+  const handlePointerMissed = useCallback(() => {
+    if (selectedStarId) {
+      clearSelection();
+    }
+  }, [selectedStarId, clearSelection]);
+
   const initialCam =
     quality.isPortrait || quality.isMobileViewport
       ? CAMERA_CONFIG.mobile
@@ -37,6 +45,7 @@ export default function UniverseScene() {
     <div className="universe-canvas-wrapper">
       <Canvas
         dpr={dpr}
+        onPointerMissed={handlePointerMissed}
         camera={{
           position: initialCam.introPosition,
           fov: initialCam.fov,

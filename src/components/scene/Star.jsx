@@ -1,4 +1,4 @@
-import { forwardRef, useMemo, useRef } from 'react';
+import { forwardRef, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import {
@@ -16,15 +16,22 @@ import {
  * Single astrophysical star entity (Warm G2 or Cool B8).
  * Combines a boiling procedural photosphere, a 3D Fresnel chromosphere shell,
  * a screen-aligned volumetric corona + subtle anamorphic optical bloom,
- * a dynamic pointLight, and an enlarged transparent interaction hitbox.
+ * a delicate selection reticle ring, a dynamic pointLight, and a tap-vs-drag hitbox.
  */
-const Star = forwardRef(function Star({ data, quality, seed = 1.0, onSelect }, ref) {
+const Star = forwardRef(function Star(
+  { data, quality, seed = 1.0, isSelected = false, isDimmed = false, onSelect },
+  ref
+) {
   const surfaceMatRef = useRef(null);
   const chromoMatRef = useRef(null);
   const coronaMatRef = useRef(null);
   const coronaMeshRef = useRef(null);
+  const reticleRef = useRef(null);
+  const reticleMatRef = useRef(null);
   const hoveredRef = useRef(false);
   const hoverSmoothRef = useRef(0);
+  const reticleOpacityRef = useRef(0);
+  const pointerDownPosRef = useRef({ x: 0, y: 0 });
 
   // Reusable quaternion for zero-allocation camera-aligned billboard orientation inside tilted parent
   const parentQuat = useMemo(() => new THREE.Quaternion(), []);
@@ -73,12 +80,21 @@ const Star = forwardRef(function Star({ data, quality, seed = 1.0, onSelect }, r
     [seed, visual]
   );
 
+  // Reset pointer cursor if component unmounts while hovered
+  useEffect(() => {
+    return () => {
+      if (hoveredRef.current && typeof document !== 'undefined') {
+        document.body.style.cursor = '';
+      }
+    };
+  }, []);
+
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
 
-    // Smooth hover energy swell
-    const targetHover = hoveredRef.current ? 1 : 0;
-    hoverSmoothRef.current += (targetHover - hoverSmoothRef.current) * Math.min(1, dt * 6.5);
+    // Smooth hover/selection energy swell (and gentle dimming of companion star while focused)
+    const targetHover = isSelected ? 0.72 : hoveredRef.current ? 0.92 : isDimmed ? -0.28 : 0;
+    hoverSmoothRef.current += (targetHover - hoverSmoothRef.current) * Math.min(1, dt * 6.0);
     const hoverVal = hoverSmoothRef.current;
 
     if (surfaceMatRef.current) {
@@ -94,11 +110,26 @@ const Star = forwardRef(function Star({ data, quality, seed = 1.0, onSelect }, r
       coronaMatRef.current.uniforms.uHoverBoost.value = hoverVal;
     }
 
-    // Keep corona & anamorphic streak strictly aligned to camera screen plane despite parent orbital tilt
+    // Keep corona & reticle strictly aligned to camera screen plane despite parent orbital tilt
     const coronaMesh = coronaMeshRef.current;
     if (coronaMesh && coronaMesh.parent) {
       coronaMesh.parent.getWorldQuaternion(parentQuat);
       coronaMesh.quaternion.copy(parentQuat).invert().multiply(state.camera.quaternion);
+    }
+
+    const reticle = reticleRef.current;
+    const reticleMat = reticleMatRef.current;
+    if (reticle && reticleMat && reticle.parent) {
+      const targetOpacity = hoveredRef.current && !isSelected ? 0.42 : isSelected ? 0.24 : 0;
+      reticleOpacityRef.current +=
+        (targetOpacity - reticleOpacityRef.current) * Math.min(1, dt * 7.5);
+      reticleMat.opacity = reticleOpacityRef.current;
+      reticle.visible = reticleOpacityRef.current > 0.01;
+      if (reticle.visible) {
+        reticle.quaternion.copy(parentQuat).invert().multiply(state.camera.quaternion);
+        const pulse = 1.0 + Math.sin(state.clock.elapsedTime * 2.2) * 0.025;
+        reticle.scale.setScalar(pulse);
+      }
     }
   });
 
@@ -118,8 +149,17 @@ const Star = forwardRef(function Star({ data, quality, seed = 1.0, onSelect }, r
     }
   };
 
+  const handlePointerDown = (e) => {
+    pointerDownPosRef.current.x = e.clientX;
+    pointerDownPosRef.current.y = e.clientY;
+  };
+
   const handleClick = (e) => {
     e.stopPropagation();
+    // Ignore drag-releases so orbiting the camera never triggers accidental selection
+    const dx = e.clientX - pointerDownPosRef.current.x;
+    const dy = e.clientY - pointerDownPosRef.current.y;
+    if (Math.hypot(dx, dy) > 6) return;
     if (onSelect) onSelect(data.id);
   };
 
@@ -127,7 +167,7 @@ const Star = forwardRef(function Star({ data, quality, seed = 1.0, onSelect }, r
 
   return (
     <group ref={ref} name={`star-${data.id}`}>
-      {/* Dynamic stellar light illuminating nearby space & future Stage 3 dust */}
+      {/* Dynamic stellar light illuminating nearby space & dust */}
       <pointLight
         color={visual.lightColor}
         intensity={visual.lightIntensity}
@@ -176,15 +216,29 @@ const Star = forwardRef(function Star({ data, quality, seed = 1.0, onSelect }, r
         />
       </mesh>
 
-      {/* Enlarged transparent interaction hitbox (ready for Stage 4 tap/click selection) */}
+      {/* Delicate astronomical reticle halo on hover or selection */}
+      <mesh ref={reticleRef} renderOrder={15} visible={false}>
+        <ringGeometry args={[radius * 1.48, radius * 1.535, 64]} />
+        <meshBasicMaterial
+          ref={reticleMatRef}
+          color={visual.coronaColor}
+          transparent
+          opacity={0}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </mesh>
+
+      {/* Enlarged transparent interaction hitbox for effortless desktop & touch tapping */}
       <mesh
         name={`star-hitbox-${data.id}`}
         userData={{ starId: data.id }}
         onPointerOver={handlePointerOver}
         onPointerOut={handlePointerOut}
+        onPointerDown={handlePointerDown}
         onClick={handleClick}
       >
-        <sphereGeometry args={[radius * 1.85, 16, 12]} />
+        <sphereGeometry args={[radius * 2.05, 16, 12]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
     </group>

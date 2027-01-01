@@ -59,6 +59,11 @@ export const CAMERA_CONFIG = {
     target: [0, 0.4, 0],
     minDistance: 8,
     maxDistance: 46,
+    focusDistance: 6.4,
+    focusMinDistance: 3.4,
+    focusMaxDistance: 18,
+    focusTargetShiftX: 1.25,
+    focusTargetShiftY: 0.05,
   },
   mobile: {
     fov: 48,
@@ -67,8 +72,15 @@ export const CAMERA_CONFIG = {
     target: [0, 0.8, 0],
     minDistance: 10,
     maxDistance: 54,
+    focusDistance: 7.4,
+    focusMinDistance: 4.0,
+    focusMaxDistance: 20,
+    focusTargetShiftX: 0,
+    focusTargetShiftY: -1.1,
   },
   introDuration: 3.1,
+  focusDuration: 1.55,
+  resetDuration: 1.4,
 };
 
 export const POSTPROCESSING_CONFIG = {

@@ -12,12 +12,13 @@ import DustStream from './DustStream';
 /**
  * Physically coherent binary star system orbiting around a common gravitational barycenter.
  * Uses Kepler's equation with mass-weighted orbits and zero-allocation per-frame updates.
+ * Writes live world coordinates into starWorldPositionsRef for smooth camera tracking.
  */
 export default function BinarySystem({ quality }) {
+  const groupRef = useRef(null);
   const starWarmRef = useRef(null);
   const starCoolRef = useRef(null);
 
-  // Start at a balanced diagonal phase so both stars frame cleanly on arrival
   const phaseRef = useRef(BINARY_SYSTEM_CONFIG.initialPhase ?? 0.52);
   const timeScaleRef = useRef(1.0);
 
@@ -25,14 +26,19 @@ export default function BinarySystem({ quality }) {
   const posWarm = useMemo(() => new THREE.Vector3(), []);
   const posCool = useMemo(() => new THREE.Vector3(), []);
 
-  const { selectedStarId, isPaused } = useUniverseState();
+  const { selectedStarId, isPaused, selectStar, starWorldPositionsRef } = useUniverseState();
 
-  // Set exact initial orbital coordinates immediately on mount (before first frame paints)
+  // Set exact initial orbital & world coordinates immediately on mount (before first frame paints)
   useEffect(() => {
     computeBinaryPositions(phaseRef.current, BINARY_SYSTEM_CONFIG, posWarm, posCool);
     if (starWarmRef.current) starWarmRef.current.position.copy(posWarm);
     if (starCoolRef.current) starCoolRef.current.position.copy(posCool);
-  }, [posWarm, posCool]);
+    if (groupRef.current) {
+      groupRef.current.updateMatrixWorld(true);
+      starWorldPositionsRef.current.warm.copy(posWarm).applyMatrix4(groupRef.current.matrixWorld);
+      starWorldPositionsRef.current.cool.copy(posCool).applyMatrix4(groupRef.current.matrixWorld);
+    }
+  }, [posWarm, posCool, starWorldPositionsRef]);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -57,10 +63,16 @@ export default function BinarySystem({ quality }) {
     if (starCoolRef.current) {
       starCoolRef.current.position.copy(posCool);
     }
+
+    if (groupRef.current) {
+      starWorldPositionsRef.current.warm.copy(posWarm).applyMatrix4(groupRef.current.matrixWorld);
+      starWorldPositionsRef.current.cool.copy(posCool).applyMatrix4(groupRef.current.matrixWorld);
+    }
   });
 
   return (
     <group
+      ref={groupRef}
       name="binary-system"
       position={BINARY_SYSTEM_CONFIG.barycenter}
       rotation={BINARY_SYSTEM_CONFIG.orbitalRotation}
@@ -78,6 +90,9 @@ export default function BinarySystem({ quality }) {
         data={STARS_DATA.warm}
         quality={quality}
         seed={1.37}
+        isSelected={selectedStarId === 'warm'}
+        isDimmed={Boolean(selectedStarId && selectedStarId !== 'warm')}
+        onSelect={selectStar}
       />
 
       <Star
@@ -85,6 +100,9 @@ export default function BinarySystem({ quality }) {
         data={STARS_DATA.cool}
         quality={quality}
         seed={5.83}
+        isSelected={selectedStarId === 'cool'}
+        isDimmed={Boolean(selectedStarId && selectedStarId !== 'cool')}
+        onSelect={selectStar}
       />
     </group>
   );

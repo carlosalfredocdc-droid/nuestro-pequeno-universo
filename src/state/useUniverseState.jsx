@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import { createContext, useContext, useState, useCallback, useMemo, useRef } from 'react';
+import * as THREE from 'three';
 
 const UniverseStateContext = createContext(null);
 
@@ -6,6 +7,12 @@ export function UniverseProvider({ children }) {
   const [selectedStarId, setSelectedStarId] = useState(null);
   const [introComplete, setIntroComplete] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+
+  // Shared mutable world-space coordinates for zero-allocation camera tracking in useFrame
+  const starWorldPositionsRef = useRef({
+    warm: new THREE.Vector3(),
+    cool: new THREE.Vector3(),
+  });
 
   const selectStar = useCallback((starId) => {
     setSelectedStarId(starId);
@@ -24,6 +31,7 @@ export function UniverseProvider({ children }) {
       selectedStarId,
       introComplete,
       isPaused,
+      starWorldPositionsRef,
       selectStar,
       clearSelection,
       setIntroComplete,
