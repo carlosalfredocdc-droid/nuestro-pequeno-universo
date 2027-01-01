@@ -34,7 +34,8 @@ export const BLACK_HOLE_CONFIG = {
   scale: 6.8,
   diskInnerRs: 2.55, // Crisp dark ISCO gap separating the white photon ring from the blazing creamy-white arch
   diskOuterRs: 12.6, // Sweeping diagonal accretion river extending all the way into the bottom-left corner
-  spinSpeed: 0.42,
+  diskHeightRs: 0.36, // Vertical volumetric plasma corona half-thickness scale
+  spinSpeed: 0.40,
 };
 
 export const BINARY_SYSTEM_CONFIG = {
