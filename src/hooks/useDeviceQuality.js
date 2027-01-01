@@ -3,7 +3,12 @@ import { QUALITY_PROFILES } from '../config/universeConfig';
 
 function detectDeviceProfile() {
   if (typeof window === 'undefined') {
-    return { ...QUALITY_PROFILES.high, isPortrait: false, isMobileViewport: false };
+    return {
+      ...QUALITY_PROFILES.high,
+      isPortrait: false,
+      isMobileViewport: false,
+      prefersReducedMotion: false,
+    };
   }
 
   const width = window.innerWidth;
@@ -13,6 +18,9 @@ function detectDeviceProfile() {
   const isCoarsePointer =
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(pointer: coarse)').matches;
+  const prefersReducedMotion =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const lowHardware =
     typeof navigator !== 'undefined' &&
     ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
@@ -25,6 +33,7 @@ function detectDeviceProfile() {
     ...base,
     isPortrait,
     isMobileViewport,
+    prefersReducedMotion,
   };
 }
 
@@ -33,19 +42,31 @@ export function useDeviceQuality() {
 
   useEffect(() => {
     let rafId = null;
-    const handleResize = () => {
+    const handleUpdate = () => {
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
         setProfile(detectDeviceProfile());
       });
     };
 
-    window.addEventListener('resize', handleResize);
-    window.addEventListener('orientationchange', handleResize);
+    const motionQuery =
+      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+
+    window.addEventListener('resize', handleUpdate);
+    window.addEventListener('orientationchange', handleUpdate);
+    if (motionQuery && motionQuery.addEventListener) {
+      motionQuery.addEventListener('change', handleUpdate);
+    }
+
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('orientationchange', handleResize);
+      window.removeEventListener('resize', handleUpdate);
+      window.removeEventListener('orientationchange', handleUpdate);
+      if (motionQuery && motionQuery.removeEventListener) {
+        motionQuery.removeEventListener('change', handleUpdate);
+      }
     };
   }, []);
 

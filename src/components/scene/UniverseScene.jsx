@@ -16,6 +16,7 @@ export default function UniverseScene() {
   const quality = useDeviceQuality();
   const { selectedStarId, clearSelection } = useUniverseState();
   const [dpr, setDpr] = useState(quality.maxDpr);
+  const [contextLost, setContextLost] = useState(false);
 
   useEffect(() => {
     setDpr(quality.maxDpr);
@@ -36,6 +37,19 @@ export default function UniverseScene() {
     }
   }, [selectedStarId, clearSelection]);
 
+  const handleCreated = useCallback(({ gl }) => {
+    const canvas = gl.domElement;
+    const onLost = (e) => {
+      e.preventDefault();
+      setContextLost(true);
+    };
+    const onRestored = () => {
+      setContextLost(false);
+    };
+    canvas.addEventListener('webglcontextlost', onLost, false);
+    canvas.addEventListener('webglcontextrestored', onRestored, false);
+  }, []);
+
   const initialCam =
     quality.isPortrait || quality.isMobileViewport
       ? CAMERA_CONFIG.mobile
@@ -46,6 +60,7 @@ export default function UniverseScene() {
       <Canvas
         dpr={dpr}
         onPointerMissed={handlePointerMissed}
+        onCreated={handleCreated}
         camera={{
           position: initialCam.introPosition,
           fov: initialCam.fov,
@@ -82,6 +97,25 @@ export default function UniverseScene() {
           <PostProcessing enabled={quality.enablePostProcessing} />
         </Suspense>
       </Canvas>
+
+      {contextLost && (
+        <div className="webgl-fallback" role="alert">
+          <div className="webgl-fallback-card">
+            <span className="hud-eyebrow">Contexto gráfico pausado</span>
+            <h2 className="webgl-fallback-title">Restaurando el universo…</h2>
+            <p className="webgl-fallback-text">
+              El dispositivo suspendió temporalmente WebGL para ahorrar energía.
+            </p>
+            <button
+              type="button"
+              className="star-action-primary"
+              onClick={() => window.location.reload()}
+            >
+              Recargar
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

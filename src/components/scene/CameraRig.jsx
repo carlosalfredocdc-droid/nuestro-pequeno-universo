@@ -281,6 +281,7 @@ export default function CameraRig({ quality }) {
 
     // Subtle zero-gravity vertical breathing drift while resting on panoramic overview
     if (
+      !quality.prefersReducedMotion &&
       modeRef.current === 'overview' &&
       introDoneRef.current &&
       !userHasInteractedRef.current
@@ -327,7 +328,7 @@ export default function CameraRig({ quality }) {
       maxDistance={preset.maxDistance}
       minPolarAngle={Math.PI * 0.14}
       maxPolarAngle={Math.PI * 0.86}
-      autoRotate
+      autoRotate={!quality.prefersReducedMotion}
       autoRotateSpeed={0.12}
       onStart={handleControlStart}
     />

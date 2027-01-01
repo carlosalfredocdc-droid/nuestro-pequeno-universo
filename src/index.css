@@ -61,6 +61,9 @@ body,
   flex-direction: column;
   justify-content: space-between;
   padding: clamp(20px, 3.5vw, 40px);
+  padding-top: max(clamp(18px, 3.2vw, 38px), env(safe-area-inset-top));
+  padding-right: max(clamp(18px, 3.2vw, 38px), env(safe-area-inset-right));
+  padding-left: max(clamp(18px, 3.2vw, 38px), env(safe-area-inset-left));
   padding-bottom: max(clamp(18px, 3vw, 34px), env(safe-area-inset-bottom));
   z-index: 10;
 }
@@ -464,12 +467,14 @@ button:focus-visible {
   }
 
   .hud-overlay.is-focused .hud-footer {
-    opacity: 0;
+    opacity: 0 !important;
+    visibility: hidden;
     pointer-events: none;
   }
 
   .star-panel {
     position: fixed;
+    z-index: 25;
     top: auto;
     right: 12px;
     left: 12px;
@@ -502,4 +507,43 @@ button:focus-visible {
     padding: 10px 0;
     margin-bottom: 14px;
   }
+}
+
+.webgl-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(circle at 60% 40%, #101836 0%, #02040a 72%);
+  z-index: 40;
+}
+
+.webgl-fallback-card {
+  max-width: 380px;
+  text-align: center;
+  padding: 28px 26px;
+  border-radius: 18px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.webgl-fallback-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 24px;
+  color: var(--text-primary);
+}
+
+.webgl-fallback-text {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
 }
